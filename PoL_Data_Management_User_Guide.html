@@ -209,20 +209,20 @@
 </div>
 
 <h3>On a processing computer</h3>
-<p>Inside your email-named folder, every project gets its own <code>PROJECT</code> folder: <code>PROJECT0</code>, <code>PROJECT1</code>, <code>PROJECT2</code>, … A PROJECT folder is kept as a whole for a set time (e.g. at least 90 days after it was created, and 42 days after the last change inside it), then the whole folder is deleted.</p>
+<p>Inside your email-named folder, every project gets its own <code>PROJECT</code> folder: <code>PROJECT0</code>, <code>PROJECT1</code>, <code>PROJECT2</code>, … You can add a name after an underscore, e.g. <code>PROJECT4_Zebrafish</code>. A PROJECT folder is kept as a whole for a set time (e.g. at least 90 days after it was created, and 42 days after the last change inside it), then the whole folder is deleted.</p>
 <div class="pair">
   <div class="tree good"><span class="t">✔ Right</span>P:\PROJECTS\
 └── <span class="ok">anna.muster@tu-dresden.de</span>\
     ├── <span class="ok">PROJECT1</span>\
     │   ├── raw\…
     │   └── analysis\…
-    └── <span class="ok">PROJECT2</span>\…</div>
+    └── <span class="ok">PROJECT2_Zebrafish</span>\…</div>
   <div class="tree bad"><span class="t">✘ Wrong — reported as “file issue”</span>P:\PROJECTS\
 └── anna.muster@tu-dresden.de\
     ├── <span class="no">results.xlsx</span>      <span class="c">← loose file</span>
     ├── <span class="no">fiji-windows-x64.exe</span>
     ├── <span class="no">my_analysis</span>\…     <span class="c">← not a PROJECT</span>
-    └── <span class="no">PROJECT_1</span>\…       <span class="c">← underscore</span></div>
+    └── <span class="no">PROJECT_1</span>\…       <span class="c">← number must come first</span></div>
 </div>
 
 <h3>Which PROJECT folder names work?</h3>
@@ -230,9 +230,10 @@
   <tr><th>Folder name</th><th>Counts as PROJECT folder?</th></tr>
   <tr><td><code>PROJECT1</code>, <code>PROJECT0</code>, <code>PROJECT12</code></td><td class="yes">✔ Yes</td></tr>
   <tr><td><code>project1</code>, <code>Project2</code></td><td class="yes">✔ Yes (capitalisation doesn’t matter)</td></tr>
-  <tr><td><code>PROJECT_1</code>, <code>PROJECT 1</code>, <code>PROJECT-1</code></td><td class="nope">✘ No — no space, dash or underscore</td></tr>
-  <tr><td><code>PROJECT1_old</code>, <code>PROJECT1 (copy)</code></td><td class="nope">✘ No — nothing after the number</td></tr>
-  <tr><td><code>PROJECT</code>, <code>Projects</code>, <code>MyProject1</code></td><td class="nope">✘ No — “PROJECT” followed directly by a number</td></tr>
+  <tr><td><code>PROJECT1_Test1</code>, <code>PROJECT4_Zebrafish</code></td><td class="yes">✔ Yes — a name after an underscore is fine</td></tr>
+  <tr><td><code>PROJECT_1</code>, <code>PROJECT 1</code>, <code>PROJECT-1</code></td><td class="nope">✘ No — nothing between “PROJECT” and the number</td></tr>
+  <tr><td><code>PROJECT1 (copy)</code>, <code>PROJECT1-old</code>, <code>PROJECT1old</code></td><td class="nope">✘ No — after the number, only “_” and a name</td></tr>
+  <tr><td><code>PROJECT</code>, <code>Projects</code>, <code>MyProject1</code></td><td class="nope">✘ No — must start with “PROJECT” followed directly by a number</td></tr>
 </table>
 
 <div class="callout warn"><b>Why does it matter?</b> Files outside a PROJECT folder are not looked after: you get a “file issue” reminder instead of a proper deletion schedule, and such data is <b>not safe</b> on the computer and could be deleted in the near future.</div>
@@ -307,8 +308,8 @@
   <p>On processing computers, data belongs in a PROJECT folder (<code>PROJECT1</code>, <code>PROJECT2</code>, …). Loose files and other folders are reported as “file issues” and are not looked after.</p>
 </details>
 <details>
-  <summary>“I named my folder PROJECT_1 / Project 1 / PROJECT1_final.”</summary>
-  <p>Only “PROJECT” followed directly by a number counts (capitalisation doesn’t matter). See <a href="#where">the table above</a>.</p>
+  <summary>“I named my folder PROJECT_1 / Project 1 / PROJECT1 final.”</summary>
+  <p>A PROJECT folder name must start with “PROJECT” followed directly by a number (capitalisation doesn’t matter). If you want a name, add it after an underscore: <code>PROJECT1_final</code>. See <a href="#where">the table above</a>.</p>
 </details>
 <details>
   <summary>“I copied old data onto the computer and it got a warning right away.”</summary>
