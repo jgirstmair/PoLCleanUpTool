@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoL CleanUp Help</title>
+<style>
+  :root {
+    --bg: #ffffff; --text: #1f2933; --muted: #5f6b7a; --line: #e3e7ec;
+    --card: #f7f9fb; --accent: #1a5fb4; --accent-soft: #e8f0fb;
+    --green: #2e8b57; --orange: #d9822b; --red: #c0392b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181d; --text: #e4e8ee; --muted: #9aa5b3; --line: #2b323b;
+      --card: #1b2027; --accent: #6ea8fe; --accent-soft: #1e2a3b;
+      --green: #4fd67a; --orange: #f0a63a; --red: #ff6b6b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 8px; }
+  header h1 { margin: 0; font-size: 30px; letter-spacing: -0.3px; }
+  header p { margin: 6px 0 0; color: var(--muted); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 14px 0 0; font-size: 14px; }
+  nav a { color: var(--accent); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  h2 { margin: 42px 0 10px; font-size: 22px; }
+  h3 { margin: 22px 0 6px; font-size: 17px; }
+  p, li { max-width: 72ch; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+  code, .path {
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px;
+  }
+  .note {
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    border-radius: 6px; padding: 12px 16px; margin: 16px 0;
+  }
+  .note strong { color: var(--accent); }
+
+  /* timeline */
+  .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 8px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 12px 10px; border-top: 4px solid var(--orange); }
+  .step.del { border-top-color: var(--red); }
+  .step .day { font-size: 13px; color: var(--muted); }
+  .step .what { font-weight: 600; margin-top: 2px; }
+  .step .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  @media (max-width: 620px) { .timeline { grid-template-columns: repeat(2, 1fr); } }
+
+  /* folder example */
+  .tree {
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.7;
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px;
+    overflow-x: auto; white-space: pre;
+  }
+  .tree .c { color: var(--muted); }
+  .tree .u { color: var(--accent); font-weight: 600; }
+
+  /* rules */
+  .rules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+  .rule { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .rule b { display: block; margin-bottom: 2px; }
+  .rule span { color: var(--muted); font-size: 14.5px; }
+  @media (max-width: 620px) { .rules { grid-template-columns: 1fr; } }
+
+  /* steps */
+  ol.setup { counter-reset: s; list-style: none; padding-left: 0; }
+  ol.setup > li { counter-increment: s; position: relative; padding-left: 42px; margin: 14px 0; }
+  ol.setup > li::before {
+    content: counter(s); position: absolute; left: 0; top: 0;
+    width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff;
+    font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* tabs table */
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 600; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+
+  .btn {
+    display: inline-block; font-size: 13.5px; padding: 0 7px; border: 1px solid var(--line);
+    border-radius: 4px; background: var(--card); white-space: nowrap;
+  }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>PoL CleanUp</h1>
+  <p>Keeps shared microscopy storage tidy: old data is removed automatically, and users are warned by email before anything is deleted.</p>
+  <nav>
+    <a href="#purpose">What it does</a>
+    <a href="#principle">How it works</a>
+    <a href="#setup">Setting up</a>
+    <a href="#taskscheduler">Windows without login</a>
+    <a href="#testing">Testing safely</a>
+    <a href="#tabs">The tabs</a>
+    <a href="#emails">Emails</a>
+  </nav>
+</header>
+
+<h2 id="purpose">What it does</h2>
+<p>Storage at a microscope fills up fast. PoL CleanUp regularly scans the folders you choose and deletes files that haven't been changed for a set number of days (30 by default). Before that happens, each user gets friendly email reminders, so there is plenty of time to move data they want to keep.</p>
+
+<h3>Who gets notified: the PROJECTS folder</h3>
+<p>Inside the folders you watch, any folder called <b>PROJECTS</b> is found automatically. Each subfolder in it that is named after an <b>email address</b> belongs to that person, and their reminders go straight to them.</p>
+<div class="tree"><span class="c">D:\Data\</span>
+└── PROJECTS\
+    ├── <span class="u">anna.muster@tu-dresden.de</span>\   <span class="c">← Anna gets the emails about this folder</span>
+    ├── <span class="u">ben.beispiel@tu-dresden.de</span>\  <span class="c">← Ben gets the emails about this folder</span>
+    └── shared_scratch\             <span class="c">← not an email address: reported to the admin</span></div>
+<p>Users only need to know one rule: <b>put your data in the folder with your email address.</b></p>
+
+<h3>On a processing PC: PROJECT folders</h3>
+<p>When the tool runs in <b>Processing PC</b> mode (General tab), each user's folder holds <b>PROJECT folders</b>. Each PROJECT folder is kept and deleted as a whole: at least the retention period after it was created, and as long as something inside it keeps changing.</p>
+<div class="tree"><span class="c">P:\</span>
+└── PROJECTS\
+    └── <span class="u">anna.muster@tu-dresden.de</span>\
+        ├── <span class="u">PROJECT1</span>\              <span class="c">← a PROJECT folder</span>
+        ├── <span class="u">PROJECT4_Zebrafish</span>\    <span class="c">← a PROJECT folder with a name</span>
+        ├── PROJECT_2\             <span class="c">← file issue: number must come first</span>
+        └── results.xlsx           <span class="c">← file issue: loose file</span></div>
+<table>
+  <tr><th>Folder name</th><th>PROJECT folder?</th></tr>
+  <tr><td><code>PROJECT1</code>, <code>PROJECT0</code>, <code>project12</code></td><td>Yes — “PROJECT” plus a number, any capitalisation</td></tr>
+  <tr><td><code>PROJECT1_Test1</code>, <code>PROJECT4_Zebrafish</code></td><td>Yes — a name may follow after an underscore</td></tr>
+  <tr><td><code>PROJECT_1</code>, <code>PROJECT 1</code>, <code>PROJECT1 (copy)</code>, <code>PROJECT1-old</code>, <code>MyProject1</code></td><td>No — reported to the user and the admin as a <b>file issue</b>, never deleted</td></tr>
+</table>
+<p>Renaming a PROJECT folder (e.g. <code>PROJECT1</code> → <code>PROJECT1_Zebrafish</code>) restarts its warnings, but not its age: the creation date stays the same.</p>
+
+<h3>Excluded folders</h3>
+<p>Folders listed under <b>Excluded folders</b> (General tab), by name (e.g. <code>pol_microscopy@tu-dresden.de</code>) or full path, are never deleted and nobody is emailed about them. You still see them: in <span style="color:#d03ad0;font-weight:600;">magenta</span> in the Visualization tab and in the run summary.</p>
+
+<h2 id="principle">How it works</h2>
+<p>Every file's age counts from the last time it was <b>changed</b>. Editing or re-saving a file restarts its countdown. With the default settings, a file goes through these steps:</p>
+
+<div class="timeline">
+  <div class="step"><div class="day">Day 16</div><div class="what">1st reminder</div><div class="sub">"due for deletion on …"</div></div>
+  <div class="step"><div class="day">Day 23</div><div class="what">2nd reminder</div><div class="sub">one week left</div></div>
+  <div class="step"><div class="day">Day 27 &ndash; 29</div><div class="what">Daily reminders</div><div class="sub">3, 2 and 1 day(s) left</div></div>
+  <div class="step del"><div class="day">Day 30</div><div class="what">Deleted</div><div class="sub">with a confirmation email</div></div>
+</div>
+<p>Each email names the exact date and shows a small colored overview of the user's folder: <span style="color:var(--green);font-weight:600;">green</span> = not scheduled for deletion, <span style="color:var(--orange);font-weight:600;">orange</span> = upcoming (from the first warning on, e.g. 14 days before deletion — it follows the first warning set on the Scheduling tab), <span style="color:var(--red);font-weight:600;">red</span> = due (deletion in less than 1 week).</p>
+
+<h3>How a file's age is determined</h3>
+<p>Only the <b>last modified</b> date counts. The creation date and the date a file was last opened are never looked at.</p>
+<table>
+  <tr><th>The file is …</th><th>Effect on its countdown</th></tr>
+  <tr><td>Edited or re-saved</td><td>Starts over: the full deletion age and all reminders again</td></tr>
+  <tr><td>Only opened or viewed</td><td>No change: keeps its deletion date</td></tr>
+  <tr><td>Moved or renamed</td><td>Normally no change</td></tr>
+  <tr><td>Copied by drag-and-drop</td><td>Usually no change (Finder, Explorer): the copy is just as old as the original</td></tr>
+  <tr><td>Copied by other tools</td><td>The copy may count as new, e.g. with <code>cp</code> without <code>-p</code> or some sync/transfer tools</td></tr>
+</table>
+<p>If a file changes after reminders were already sent, those reminders are forgotten, and the file goes through the full reminder schedule again before it can be deleted.</p>
+
+<h3>Built-in safety rules</h3>
+<div class="rules">
+  <div class="rule"><b>Nothing is deleted without an email first.</b><span>Old data found for the first time gets a one-time final notice and is only deleted on the next run.</span></div>
+  <div class="rule"><b>Only PROJECTS folders are cleaned.</b><span>Everything else in the watched folders is only reported, unless you explicitly switch that on.</span></div>
+  <div class="rule"><b>Tests never delete.</b><span>A Preview (dry run) shows exactly what would happen, without touching any file.</span></div>
+  <div class="rule"><b>Small clutter stays quiet.</b><span>Tiny files such as <code>.DS_Store</code> are cleaned up but not mentioned in emails.</span></div>
+</div>
+
+<h2 id="setup">Setting up</h2>
+<ol class="setup">
+  <li><b>Start the tool</b> by opening <code>file_cleanup_gui.py</code> with Python 3.</li>
+  <li><b>General tab: choose what to watch.</b> Click <span class="btn">Add…</span> and pick the folder(s) that contain your PROJECTS folder, for example a whole data drive. Give the system a name (e.g. the microscope), which then appears in every email subject.</li>
+  <li><b>Scheduling tab: set the rules.</b> Choose after how many days files are deleted and when reminders go out (default: 14, 7, 3 and 1 days before on a microscope PC; 21, 14, 7, 3 and 1 days on a processing PC).</li>
+  <li><b>Email tab: connect the mail server.</b> Enter the SMTP details and your admin address, then click <span class="btn">Send Test Email</span> to check that mail arrives.</li>
+  <li><b>Click <span class="btn">Save Settings</span>.</b> Scheduled runs always use the saved settings.</li>
+  <li><b>Test it</b> as described below, before letting it delete anything.</li>
+  <li><b>Switch on automatic runs</b> on the Scheduling tab, e.g. every night at 02:00. Use the tab for your system (Windows, macOS or Linux). The admin receives an email whenever scheduled runs are switched on or off. On Windows, the tool only runs while someone is logged in; to run it without a login, use the Windows Task Scheduler instead (see <a href="#taskscheduler">below</a>).</li>
+  <li><b>Fewer admin emails:</b> on the Email tab, choose when the run summary is sent — after every run, only when something happened (default), or once a week with problems right away. Every run is always saved in the <code>Logs</code> folder next to the tool, so you can check any run later.</li>
+  <li><b>Lots of old data already on the drives?</b> Use <b>Initial Cleanup</b> (Scheduling tab) once: after a preview (check the Results and Visualization tabs, then click the red DELETE button and type DELETE), everything past the retention period in the users' email-named folders is deleted right away, without warnings; each affected user gets one email that their data has been deleted. From then on, the normal warnings and deletions apply.</li>
+</ol>
+
+<h2 id="taskscheduler">Windows: running without anyone logged in</h2>
+<p>The tool's own Windows scheduling only runs while someone is logged in. On a workstation that is switched on but stays at the login screen, let the <b>Windows Task Scheduler</b> start the runs instead. It calls the tool with <code>--run</code>: one normal run with the saved settings, no window.</p>
+<ol class="setup">
+  <li><b>Set up the tool first</b> as described above and click <span class="btn">Save Settings</span>. Use full network paths (<code>\\server\share\…</code>) for watched network drives — drive letters such as <code>P:</code> don't exist when nobody is logged in.</li>
+  <li><b>Switch off the tool's own Windows scheduling</b> on the Scheduling tab, so only the Task Scheduler starts runs (otherwise the tool runs a second time on days someone logs in).</li>
+  <li><b>Add the start file:</b> copy <code>run_cleanup.bat</code> next to <code>file_cleanup_gui.py</code>. It activates Miniconda (like opening the Anaconda Prompt) and then runs the tool once. Check the Miniconda path in it (right-click → Edit; set to <code>C:\ProgramData\miniconda3</code>); with Python from python.org, delete the <code>call</code> line. <b>Test it by double-clicking:</b> <code>Logs\run_now.log</code> should end with <code>--run finished.</code>, and any error is in <code>Logs\task_output.txt</code>.</li>
+  <li><b>Open the Task Scheduler</b> (Start menu → “Task Scheduler”) and click <span class="btn">Create Task…</span> (not “Create Basic Task”).</li>
+  <li><b>General tab:</b> name it <code>PoL CleanUp</code>. Under <i>Change User or Group</i>, choose the <b>same Windows account</b> you used to set up the tool — its settings and history belong to that account. Tick <b>Run whether user is logged on or not</b> and <b>Run with highest privileges</b> (without admin rights, files created by other users usually can't be deleted — “Access is denied” in the log), and leave <b>Do not store password</b> unticked (otherwise the task can't reach network drives or send email).</li>
+  <li><b>Triggers tab:</b> add <b>Daily</b> at your run time (e.g. 02:00), and a second trigger <b>At startup</b> with <b>Delay task for: 5 minutes</b>, so the network is ready.</li>
+  <li><b>Actions tab:</b> <i>Start a program</i>.<br>
+    Program: <code>C:\Tools\PoL_CleanUp\run_cleanup.bat</code> (the start file from step 3)<br>
+    Arguments: leave empty<br>
+    Start in: <code>C:\Tools\PoL_CleanUp</code> (the folder with the tool, no quotes)</li>
+  <li><b>Settings tab:</b> tick <b>Run task as soon as possible after a scheduled start is missed</b>, and set <i>If the task is already running</i> to <b>Do not start a new instance</b>.</li>
+  <li><b>Click OK</b> and enter the Windows password of that account.</li>
+  <li><b>Test it:</b> right-click the task → <span class="btn">Run</span>. Within about a minute the status goes back to <i>Ready</i>, <i>Last Run Result</i> shows <code>0x0</code>, and <code>Logs\run_now.log</code> is new. If it stays on “Running”: End it and read <code>Logs\task_output.txt</code>.</li>
+</ol>
+<h3>Using the tool afterwards</h3>
+<ul>
+  <li>Log in and open the tool as usual. The window and the scheduled task share the same settings: change something, click <span class="btn">Save Settings</span>, and the next scheduled run uses it.</li>
+  <li><span class="btn">Pause Auto Runs</span> also pauses the Task Scheduler runs. <span class="btn">Run Now</span> and <span class="btn">Preview (Dry Run)</span> work as before, and never run at the same time as a scheduled run.</li>
+  <li>The Results and Visualization tabs only show runs started from the window. For scheduled runs, see the <code>Logs</code> folder or the admin summary email.</li>
+  <li>The Scheduling tab will say that Windows scheduling is off — that's expected, because the Task Scheduler does it now.</li>
+  <li>To delete from the window (Run Now, Initial Cleanup), start the tool with <b>Run as administrator</b>, for the same reason as the highest privileges above.</li>
+</ul>
+<div class="note"><strong>Tip:</strong> “Scheduled runs are dry runs” and Pause apply to the Task Scheduler runs too, so you can try the setup safely before it deletes anything.</div>
+
+<h2 id="testing">Testing safely</h2>
+<ul>
+  <li><span class="btn">Preview (Dry Run)</span> scans everything and shows what <em>would</em> happen: nothing is deleted. The results appear in the Log, Results and Visualization tabs.</li>
+  <li>To also check the emails, choose what <b>Preview (Dry Run) sends</b> on the Email tab: admin emails only, or admin and user emails. Test emails are marked <code>[Data Storage TEST]</code>.</li>
+  <li><span class="btn">Test All Owner Emails</span> sends every PROJECTS user one sample email, so you can see that all addresses work.</li>
+  <li><b>"Scheduled runs are dry runs"</b> lets the automatic runs send real reminders, but never delete. It's a good way to run the tool live for a while before switching deletion on.</li>
+  <li>For a quick test cycle, set the schedule to <b>every 30 minutes</b> instead of daily, and switch back afterwards.</li>
+  <li><span class="btn">Reset Notification History…</span> makes the tool forget which reminders were already sent (for everyone or one user), so you can repeat a test.</li>
+</ul>
+<div class="note"><strong>Tip:</strong> For your first tests, point the tool at a test folder whose PROJECTS subfolders carry your own email addresses. Then all test emails reach you.</div>
+
+<h2 id="tabs">The tabs</h2>
+<p>Little <span class="btn">?</span> buttons next to some settings print a short explanation into the Log.</p>
+<table>
+  <tr><th>Tab</th><th>What you do there</th></tr>
+  <tr><td>General</td><td>Folders to watch, system name, PC mode (acquisition or processing), how PROJECTS folders are handled, excluded folders, and the size below which small files are left out of emails.</td></tr>
+  <tr><td>Scheduling</td><td>Deletion age, reminder days, automatic runs (daily or every few minutes/hours), dry-run mode, and resetting the notification history.</td></tr>
+  <tr><td>Performance</td><td>How many files are checked in parallel. Higher values speed up scans of network drives; for local disks the default is fine.</td></tr>
+  <tr><td>Email</td><td>Mail server, sender and admin address, test email, and options for test and summary emails.</td></tr>
+  <tr><td>About</td><td>Who made the tool, and how to contact PoL Microscopy.</td></tr>
+</table>
+
+<h3>Log, Results and Visualization</h3>
+<p>These sit to the right of the settings. The <span class="btn">⬇ Log below</span> button moves them underneath instead, and <span class="btn">➡ Log right</span> moves them back. The tool remembers your choice.</p>
+<table>
+  <tr><td>Log</td><td>What the tool is doing right now. Automatic runs show up here too (in blue) while the window is open.</td></tr>
+  <tr><td>Results</td><td>The summary of the last scan: what is due, upcoming or deleted, per folder.</td></tr>
+  <tr><td>Visualization</td><td>A colored map of the folders. Use the user selector and <span class="btn">◀</span> <span class="btn">▶</span> to browse through each person's data and see which reminders they have received.</td></tr>
+</table>
+
+<h3>Buttons below the tabs</h3>
+<table>
+  <tr><td><span class="btn">Save Settings</span></td><td>Saves everything. Automatic runs use these saved settings.</td></tr>
+  <tr><td><span class="btn">Preview (Dry Run)</span></td><td>Tests a run without deleting anything.</td></tr>
+  <tr><td><span class="btn">Run Now</span></td><td>Does a real run immediately.</td></tr>
+  <tr><td><span class="btn">Pause Auto Runs</span></td><td>Stops automatic runs until you resume them. Manual runs still work.</td></tr>
+  <tr><td><span class="btn">⬇ Log below</span></td><td>Moves the Log, Results and Visualization tabs below the settings (and back).</td></tr>
+</table>
+
+<h2 id="emails">Emails at a glance</h2>
+<table>
+  <tr><th>Who</th><th>What they receive</th></tr>
+  <tr><td>Users</td><td>Reminders before deletion, a one-time final notice for old data, and a confirmation after deletion. All with the date and a colored overview of their folder.</td></tr>
+  <tr><td>Admin</td><td>After each run: a short <b>run summary</b> and one <b>PROJECTS overview</b> listing every user with data close to or past the deadline, most urgent first. Plus a notice whenever automatic runs are switched on, off, paused or resumed.</td></tr>
+</table>
+
+<footer>
+  PoL Microscopy · Physics of Life (PoL), TU Dresden ·
+  <a href="mailto:pol_microscopy@tu-dresden.de">pol_microscopy@tu-dresden.de</a> ·
+  <a href="https://physics-of-life.tu-dresden.de/polmicro">physics-of-life.tu-dresden.de/polmicro</a>
+</footer>
+
+</div>
+</body>
+</html>
