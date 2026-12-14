@@ -126,7 +126,7 @@ python3 file_cleanup_gui.py --run      # one scan / notify / delete pass with th
 | `--send-mail-queue` | Send queued emails |
 | `--export-mail-queue <path>` / `--import-mail-queue <path>` | Move the mail queue between machines |
 
-`--run` is what the macOS launchd job and the Linux systemd timer call. It is also what Windows Task Scheduler should point at, if you prefer that over the built-in background service.
+`--run` is what the macOS launchd job and the Linux systemd timer call. It is also what the Windows Task Scheduler should point at (see Scheduling below).
 
 ## Scheduling (Scheduling tab)
 
@@ -137,6 +137,12 @@ python3 file_cleanup_gui.py --run      # one scan / notify / delete pass with th
   - If it's off or you're logged out, that day is skipped.
 - **Linux:** a `systemd --user` timer; a missed daily run is caught up after boot.
 - **Windows:** a hidden background service registered at login. It checks once a minute and picks up saved changes without a restart. It only runs while a user is logged in (the screen may be locked); a missed daily run is caught up once after login. The status line on the Windows tab must say "background service running"; "NOT running" means no scheduled runs happen until the next login or Save Settings.
+- **Windows without anyone logged in:** use the Windows Task Scheduler instead of the built-in service (step-by-step in `PoL_CleanUp_Windows_Task_Scheduler.pdf`). In short:
+  - **General tab:** the same Windows account the tool was set up with; tick **Run whether user is logged on or not** and **Run with highest privileges**. Without admin rights, files created by other users usually can't be deleted ("Access is denied", `[WinError 5]`, in the log), even if the account is an administrator.
+  - **Actions tab:** Program `…\python.exe`; arguments `"<tool folder>\file_cleanup_gui.py" --run`; Start in `<tool folder>` (or empty). Both paths must point to the same, existing folder; a wrong Start in gives "The directory name is invalid" (`0x8007010B`).
+  - With Miniconda, if Python hangs when started directly, point the task at `run_cleanup.bat` instead.
+  - Switch off the tool's own Windows scheduling, so runs don't happen twice. Each run writes `Logs/run_now.log`.
+  - **Deleting from the window** (Run Now, Initial Cleanup): start the tool with **Run as administrator**, for the same reason.
 - **Restarts:** a restart never causes duplicate emails. Each warning step is recorded per file, and lock files from before a restart are ignored.
 - **Scheduled runs use the saved settings.** Click **Save Settings** after changes; an enabled job is updated automatically.
 - **Scheduled runs are dry runs:** notify, but never delete. Useful for running the notification pipeline live before switching on deletion.
